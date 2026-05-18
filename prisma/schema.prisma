@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Profile {
+  userId            String        @id @map("user_id") @db.Uuid
+  skills            Json          @default("[]")
+  experienceYears   Int           @default(0) @map("experience_years")
+  onboardingAnswers Json?         @map("onboarding_answers")
+  attitudeScore     Int?          @map("attitude_score")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+  subscription      Subscription?
+  quota             Quota?
+  swipes            Swipe[]
+  applications      Application[]
+
+  @@map("profiles")
+}
+
+model Subscription {
+  userId    String           @id @map("user_id") @db.Uuid
+  type      SubscriptionType @default(normal)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+  profile   Profile          @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+model Quota {
+  userId           String   @id @map("user_id") @db.Uuid
+  applicationsUsed Int      @default(0) @map("applications_used")
+  monthlyLimit     Int      @default(10) @map("monthly_limit")
+  periodStart      DateTime @default(now()) @map("period_start") @db.Timestamptz
+  updatedAt        DateTime @updatedAt @map("updated_at")
+  profile          Profile  @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@map("quotas")
+}
+
+model Startup {
+  id          String     @id @default(uuid()) @db.Uuid
+  ownerId     String?    @map("owner_id") @db.Uuid
+  name        String
+  description String
+  stage       String
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  positions   Position[]
+
+  @@map("startups")
+}
+
+model Position {
+  id           String        @id @default(uuid()) @db.Uuid
+  startupId    String        @map("startup_id") @db.Uuid
+  title        String
+  description  String
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  startup      Startup       @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  swipes       Swipe[]
+  applications Application[]
+
+  @@index([startupId])
+  @@map("positions")
+}
+
+model Swipe {
+  id         String         @id @default(uuid()) @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  positionId String         @map("position_id") @db.Uuid
+  direction  SwipeDirection
+  createdAt  DateTime       @default(now()) @map("created_at")
+  profile    Profile        @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  position   Position       @relation(fields: [positionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, positionId])
+  @@index([userId])
+  @@map("swipes")
+}
+
+model Application {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  positionId String   @map("position_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+  profile    Profile  @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  position   Position @relation(fields: [positionId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([positionId])
+  @@map("applications")
+}
+
+enum SubscriptionType {
+  normal
+  premium
+}
+
+enum SwipeDirection {
+  apply
+  skip
+}
