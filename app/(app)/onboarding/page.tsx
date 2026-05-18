@@ -9,7 +9,11 @@ const SKILLS = [
   "Operaciones", "Finanzas", "Legal",
 ];
 
-const STEPS = ["Skills", "Experiencia", "Actitud"];
+const STEPS = [
+  { label: "Skills", desc: "¿En qué eres bueno?" },
+  { label: "Experiencia", desc: "¿Cuánto tiempo llevas?" },
+  { label: "Actitud", desc: "¿Cómo trabajas?" },
+];
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -34,7 +38,7 @@ export default function OnboardingPage() {
     });
     if (!res.ok) {
       const data = await res.json();
-      setError(data.error ?? "Error al guardar");
+      setError(data.error ?? "Error al guardar. Intenta de nuevo.");
       setLoading(false);
       return;
     }
@@ -42,148 +46,194 @@ export default function OnboardingPage() {
     router.refresh();
   }
 
+  const canAdvance = step === 0 ? skills.length > 0 : true;
+
   return (
-    <div style={{ minHeight: "100vh", background: "var(--color-bg)", display: "flex", flexDirection: "column", alignItems: "center", padding: "var(--space-6) var(--space-4)" }}>
-      {/* Header */}
-      <div style={{ width: "100%", maxWidth: 560 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: "var(--space-6)" }}>
-          <span style={{ color: "var(--color-accent)", fontSize: 20 }}>🚀</span>
-          <span style={{ fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 17, color: "var(--color-ink)", letterSpacing: "-0.01em" }}>launchpad</span>
-        </div>
+    <div style={{ minHeight: "100svh", background: "var(--color-bg)", display: "flex", flexDirection: "column" }}>
 
-        {/* Stepper */}
-        <div style={{ display: "flex", alignItems: "center", gap: 0, marginBottom: "var(--space-6)" }}>
-          {STEPS.map((label, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", flex: i < STEPS.length - 1 ? 1 : "none" }}>
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-                <div style={{
-                  width: 32, height: 32, borderRadius: "50%",
-                  background: i <= step ? "var(--color-accent)" : "var(--color-surface)",
-                  color: i <= step ? "var(--color-surface-alt)" : "var(--color-ink-muted)",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: 14, fontWeight: 600, transition: "background 200ms",
-                }}>
-                  {i < step ? "✓" : i + 1}
-                </div>
-                <span style={{ fontSize: 11, color: i === step ? "var(--color-ink)" : "var(--color-ink-muted)", fontWeight: i === step ? 600 : 400 }}>
-                  {label}
-                </span>
-              </div>
-              {i < STEPS.length - 1 && (
-                <div style={{ flex: 1, height: 2, background: i < step ? "var(--color-accent)" : "var(--color-surface)", margin: "0 8px", marginBottom: 20, transition: "background 200ms" }} />
-              )}
-            </div>
-          ))}
+      {/* Top bar */}
+      <div style={{ padding: "20px 28px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid var(--color-surface)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C46A3F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
+            <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+            <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+          </svg>
+          <span className="font-display" style={{ fontSize: 16, fontWeight: 600, color: "var(--color-ink)", letterSpacing: "-0.01em" }}>launchpad</span>
         </div>
+        <span style={{ fontSize: 13, color: "var(--color-ink-muted)" }}>Paso {step + 1} de {STEPS.length}</span>
+      </div>
 
-        {/* Steps */}
-        <div style={{ background: "var(--color-surface)", borderRadius: "var(--radius-lg)", padding: "var(--space-5)", boxShadow: "var(--shadow-card)" }}>
-          {step === 0 && <StepSkills skills={skills} toggle={toggleSkill} />}
-          {step === 1 && <StepExperience value={experienceYears} onChange={setExperienceYears} />}
-          {step === 2 && <StepAttitude answers={answers} onChange={setAnswers} />}
+      {/* Progress bar */}
+      <div style={{ height: 3, background: "var(--color-surface)" }}>
+        <div style={{
+          height: "100%",
+          width: `${((step + 1) / STEPS.length) * 100}%`,
+          background: "var(--color-accent)",
+          transition: "width 400ms cubic-bezier(.4,0,.2,1)",
+          borderRadius: "0 2px 2px 0",
+        }} />
+      </div>
+
+      {/* Main content */}
+      <div style={{ flex: 1, display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "40px 24px 32px" }}>
+        <div style={{ width: "100%", maxWidth: 580 }}>
+
+          {/* Step header */}
+          <div style={{ marginBottom: 32 }}>
+            <p style={{ fontSize: 13, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--color-accent)", marginBottom: 8 }}>
+              {STEPS[step].desc}
+            </p>
+            <h1 className="font-display" style={{ fontSize: "clamp(24px,4vw,34px)", fontWeight: 700, color: "var(--color-ink)", letterSpacing: "-0.02em", lineHeight: 1.2 }}>
+              {step === 0 && "¿Cuáles son tus skills?"}
+              {step === 1 && "¿Cuánta experiencia tienes?"}
+              {step === 2 && "¿Cómo es tu forma de trabajar?"}
+            </h1>
+          </div>
+
+          {/* Step content */}
+          <div className="animate-fade-up" key={step}>
+            {step === 0 && <StepSkills skills={skills} toggle={toggleSkill} />}
+            {step === 1 && <StepExperience value={experienceYears} onChange={setExperienceYears} />}
+            {step === 2 && <StepAttitude answers={answers} onChange={setAnswers} />}
+          </div>
 
           {error && (
-            <p style={{ fontSize: 14, color: "var(--color-error)", background: "rgba(178,69,47,.08)", borderRadius: "var(--radius-sm)", padding: "10px 12px", marginTop: "var(--space-4)" }}>
+            <div style={{
+              background: "rgba(178,69,47,.08)", border: "1px solid rgba(178,69,47,.25)",
+              borderRadius: "var(--radius-sm)", padding: "10px 14px",
+              fontSize: 14, color: "var(--color-error)", marginTop: 20,
+            }}>
               {error}
-            </p>
+            </div>
           )}
 
           {/* Navigation */}
-          <div style={{ display: "flex", justifyContent: "space-between", marginTop: "var(--space-5)", gap: "var(--space-3)" }}>
-            {step > 0 ? (
-              <button onClick={() => setStep((s) => s - 1)} style={backBtn}>← Atrás</button>
-            ) : <div />}
+          <div style={{ display: "flex", justifyContent: step > 0 ? "space-between" : "flex-end", marginTop: 36, gap: 12 }}>
+            {step > 0 && (
+              <button onClick={() => setStep((s) => s - 1)} className="btn-ghost">
+                ← Atrás
+              </button>
+            )}
 
             {step < STEPS.length - 1 ? (
               <button
                 onClick={() => setStep((s) => s + 1)}
-                disabled={step === 0 && skills.length === 0}
-                style={{ ...nextBtn, opacity: step === 0 && skills.length === 0 ? 0.5 : 1 }}
+                disabled={!canAdvance}
+                className="btn-primary"
+                style={{ opacity: canAdvance ? 1 : 0.45 }}
               >
                 Siguiente →
               </button>
             ) : (
-              <button onClick={handleFinish} disabled={loading} style={nextBtn}>
-                {loading ? "Guardando..." : "Ver oportunidades →"}
+              <button onClick={handleFinish} disabled={loading} className="btn-primary">
+                {loading ? "Guardando…" : "Ver oportunidades 🚀"}
               </button>
             )}
           </div>
+
         </div>
       </div>
     </div>
   );
 }
 
+/* ── Step 1: Skills ── */
 function StepSkills({ skills, toggle }: { skills: string[]; toggle: (s: string) => void }) {
   return (
     <div>
-      <h2 style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 600, color: "var(--color-ink)", marginBottom: 6 }}>
-        ¿Cuáles son tus skills principales?
-      </h2>
-      <p style={{ fontSize: 15, color: "var(--color-ink-muted)", marginBottom: "var(--space-4)" }}>
-        Selecciona todos los que apliquen.
-      </p>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
-        {SKILLS.map((s) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => toggle(s)}
-            style={{
-              padding: "8px 16px",
-              borderRadius: "var(--radius-sm)",
-              border: `1.5px solid ${skills.includes(s) ? "var(--color-accent)" : "var(--color-ink-muted)"}`,
-              background: skills.includes(s) ? "rgba(196,106,63,.12)" : "var(--color-surface-alt)",
-              color: skills.includes(s) ? "var(--color-accent)" : "var(--color-ink-soft)",
-              fontFamily: "var(--font-body)",
-              fontSize: 14,
-              fontWeight: skills.includes(s) ? 600 : 400,
-              cursor: "pointer",
-              transition: "all 120ms",
-            }}
-          >
-            {s}
-          </button>
-        ))}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+        {SKILLS.map((s) => {
+          const active = skills.includes(s);
+          return (
+            <button
+              key={s}
+              type="button"
+              onClick={() => toggle(s)}
+              style={{
+                padding: "10px 18px",
+                borderRadius: "var(--radius-md)",
+                border: `1.5px solid ${active ? "var(--color-accent)" : "var(--color-surface)"}`,
+                background: active ? "rgba(196,106,63,.1)" : "var(--color-surface-alt)",
+                color: active ? "var(--color-accent)" : "var(--color-ink-soft)",
+                fontFamily: "var(--font-body)",
+                fontSize: 15,
+                fontWeight: active ? 600 : 400,
+                cursor: "pointer",
+                transition: "all 150ms",
+                boxShadow: active ? "0 0 0 3px rgba(196,106,63,.12)" : "none",
+              }}
+            >
+              {active && <span style={{ marginRight: 6 }}>✓</span>}
+              {s}
+            </button>
+          );
+        })}
       </div>
+      {skills.length > 0 && (
+        <p style={{ fontSize: 13, color: "var(--color-accent)", fontWeight: 600, marginTop: 16 }}>
+          {skills.length} seleccionado{skills.length !== 1 ? "s" : ""}
+        </p>
+      )}
     </div>
   );
 }
 
+/* ── Step 2: Experience ── */
 function StepExperience({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const label =
+    value === 0 ? "Sin experiencia profesional aún — ¡todos empezamos así!" :
+    value === 1 ? "1 año — perfil junior en crecimiento" :
+    value < 4 ? `${value} años — perfil junior/mid` :
+    value < 8 ? `${value} años — perfil mid/senior` :
+    value < 12 ? `${value} años — perfil senior` :
+    `${value}+ años — perfil experto`;
+
   return (
     <div>
-      <h2 style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 600, color: "var(--color-ink)", marginBottom: 6 }}>
-        ¿Cuántos años de experiencia tienes?
-      </h2>
-      <p style={{ fontSize: 15, color: "var(--color-ink-muted)", marginBottom: "var(--space-5)" }}>
-        Considera cualquier tipo de trabajo relevante.
-      </p>
-      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)" }}>
-        <input
-          type="range" min={0} max={20} value={value}
-          onChange={(e) => onChange(Number(e.target.value))}
-          style={{ flex: 1, accentColor: "var(--color-accent)" }}
-        />
-        <span style={{ fontFamily: "var(--font-display)", fontSize: 36, fontWeight: 700, color: "var(--color-accent)", minWidth: 60, textAlign: "right" }}>
-          {value}{value === 20 ? "+" : ""}
+      {/* Big number */}
+      <div style={{ textAlign: "center", marginBottom: 24 }}>
+        <span className="font-display" style={{
+          fontSize: 96, fontWeight: 700, color: "var(--color-accent)",
+          letterSpacing: "-0.04em", lineHeight: 1,
+          transition: "all 200ms",
+        }}>
+          {value}
+        </span>
+        <span className="font-display" style={{ fontSize: 40, color: "var(--color-ink-muted)", fontWeight: 600 }}>
+          {value === 20 ? "+" : ""}&nbsp;años
         </span>
       </div>
-      <p style={{ fontSize: 14, color: "var(--color-ink-muted)", marginTop: "var(--space-2)" }}>
-        {value === 0 ? "Sin experiencia profesional aún" :
-         value === 1 ? "1 año" :
-         value < 5 ? `${value} años — perfil junior/mid` :
-         value < 10 ? `${value} años — perfil senior` :
-         `${value}+ años — perfil experto`}
+
+      {/* Slider */}
+      <input
+        type="range" min={0} max={20} value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        style={{ width: "100%", accentColor: "var(--color-accent)", height: 6, cursor: "pointer" }}
+      />
+
+      {/* Labels */}
+      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }}>
+        <span style={{ fontSize: 12, color: "var(--color-ink-muted)" }}>0</span>
+        <span style={{ fontSize: 12, color: "var(--color-ink-muted)" }}>20+</span>
+      </div>
+
+      <p style={{
+        marginTop: 20, fontSize: 15, color: "var(--color-ink-soft)",
+        background: "var(--color-surface)", borderRadius: "var(--radius-md)",
+        padding: "12px 16px", lineHeight: 1.5,
+      }}>
+        {label}
       </p>
     </div>
   );
 }
 
-const LIKERT_QUESTIONS = [
-  { key: "initiative" as const, label: "¿Con qué frecuencia inicias proyectos sin que te lo pidan?", lo: "Rara vez", hi: "Siempre" },
+/* ── Step 3: Attitude ── */
+const QUESTIONS = [
+  { key: "initiative" as const, label: "¿Con qué frecuencia inicias proyectos sin que te lo pidan?", lo: "Casi nunca", hi: "Siempre" },
   { key: "clarity" as const, label: "¿Qué tan claro tienes lo que quieres construir?", lo: "Poco claro", hi: "Muy claro" },
-  { key: "commitment" as const, label: "¿Cuántas horas semanales puedes comprometer?", lo: "1-5 h/sem", hi: "20+ h/sem" },
+  { key: "commitment" as const, label: "¿Cuántas horas semanales puedes comprometer?", lo: "1–5 h/sem", hi: "20+ h/sem" },
 ];
 
 function StepAttitude({ answers, onChange }: {
@@ -191,69 +241,44 @@ function StepAttitude({ answers, onChange }: {
   onChange: (a: typeof answers) => void;
 }) {
   return (
-    <div>
-      <h2 style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 600, color: "var(--color-ink)", marginBottom: 6 }}>
-        Cuéntanos cómo trabajas
-      </h2>
-      <p style={{ fontSize: 15, color: "var(--color-ink-muted)", marginBottom: "var(--space-5)" }}>
-        Sé honesto — esto ayuda a encontrar el match correcto.
-      </p>
-      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
-        {LIKERT_QUESTIONS.map(({ key, label, lo, hi }) => (
-          <div key={key}>
-            <p style={{ fontSize: 15, fontWeight: 500, color: "var(--color-ink)", marginBottom: "var(--space-3)" }}>{label}</p>
-            <div style={{ display: "flex", gap: "var(--space-2)" }}>
-              {[1, 2, 3, 4, 5].map((v) => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+      {QUESTIONS.map(({ key, label, lo, hi }) => (
+        <div key={key}>
+          <p style={{ fontSize: 15, fontWeight: 500, color: "var(--color-ink)", marginBottom: 14, lineHeight: 1.45 }}>
+            {label}
+          </p>
+          <div style={{ display: "flex", gap: 8 }}>
+            {[1, 2, 3, 4, 5].map((v) => {
+              const active = answers[key] === v;
+              return (
                 <button
                   key={v}
                   type="button"
                   onClick={() => onChange({ ...answers, [key]: v })}
                   style={{
-                    flex: 1, padding: "12px 0",
-                    borderRadius: "var(--radius-sm)",
-                    border: `1.5px solid ${answers[key] === v ? "var(--color-accent)" : "var(--color-surface-alt)"}`,
-                    background: answers[key] === v ? "rgba(196,106,63,.12)" : "var(--color-surface-alt)",
-                    color: answers[key] === v ? "var(--color-accent)" : "var(--color-ink-soft)",
+                    flex: 1, padding: "14px 0",
+                    borderRadius: "var(--radius-md)",
+                    border: `1.5px solid ${active ? "var(--color-accent)" : "var(--color-surface)"}`,
+                    background: active ? "rgba(196,106,63,.1)" : "var(--color-surface-alt)",
+                    color: active ? "var(--color-accent)" : "var(--color-ink-muted)",
                     fontFamily: "var(--font-display)",
-                    fontSize: 18, fontWeight: 700,
-                    cursor: "pointer", transition: "all 120ms",
+                    fontSize: 20, fontWeight: 700,
+                    cursor: "pointer",
+                    transition: "all 150ms",
+                    boxShadow: active ? "0 0 0 3px rgba(196,106,63,.12)" : "none",
                   }}
                 >
                   {v}
                 </button>
-              ))}
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
-              <span style={{ fontSize: 12, color: "var(--color-ink-muted)" }}>{lo}</span>
-              <span style={{ fontSize: 12, color: "var(--color-ink-muted)" }}>{hi}</span>
-            </div>
+              );
+            })}
           </div>
-        ))}
-      </div>
+          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
+            <span style={{ fontSize: 12, color: "var(--color-ink-muted)" }}>{lo}</span>
+            <span style={{ fontSize: 12, color: "var(--color-ink-muted)" }}>{hi}</span>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
-
-const nextBtn: React.CSSProperties = {
-  background: "var(--color-accent)",
-  color: "var(--color-surface-alt)",
-  border: "none",
-  borderRadius: "var(--radius-md)",
-  padding: "12px 28px",
-  fontSize: 15,
-  fontWeight: 500,
-  fontFamily: "var(--font-body)",
-  cursor: "pointer",
-  boxShadow: "var(--shadow-cta)",
-};
-
-const backBtn: React.CSSProperties = {
-  background: "transparent",
-  color: "var(--color-ink-soft)",
-  border: "1.5px solid var(--color-surface)",
-  borderRadius: "var(--radius-md)",
-  padding: "12px 20px",
-  fontSize: 15,
-  fontFamily: "var(--font-body)",
-  cursor: "pointer",
-};

@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,7 +6,6 @@
    Design tokens — §12
    ============================================================ */
 :root {
-  /* Color */
   --color-bg: #F4EDE3;
   --color-surface: #EBE0D1;
   --color-surface-alt: #FBF7F0;
@@ -20,11 +17,10 @@
   --color-success: #6B7F4E;
   --color-error: #B2452F;
 
-  /* Typography */
-  --font-display: "Bricolage Grotesque", sans-serif;
-  --font-body: "Inter", sans-serif;
+  /* fonts come from next/font via html className */
+  --font-display: var(--font-display, "Georgia", serif);
+  --font-body: var(--font-body, "system-ui", sans-serif);
 
-  /* Spacing */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 16px;
@@ -33,85 +29,214 @@
   --space-6: 64px;
   --space-7: 104px;
 
-  /* Border radius */
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 24px;
 
-  /* Shadows */
-  --shadow-card: 0 2px 24px rgba(46, 34, 24, 0.08);
-  --shadow-cta: 0 4px 16px rgba(196, 106, 63, 0.28);
+  --shadow-card: 0 2px 24px rgba(46, 34, 24, 0.10);
+  --shadow-card-hover: 0 8px 40px rgba(46, 34, 24, 0.18);
+  --shadow-cta: 0 4px 16px rgba(196, 106, 63, 0.35);
 }
 
-/* ============================================================
-   Base reset
-   ============================================================ */
 @layer base {
-  * {
-    box-sizing: border-box;
-  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
   }
 
   body {
     background-color: var(--color-bg);
     color: var(--color-ink);
     font-family: var(--font-body);
-    font-size: 18px;
+    font-size: 16px;
     line-height: 1.6;
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-body);
-    color: var(--color-ink);
   }
 }
 
 /* ============================================================
-   Typography scale (desktop) — §12
-   H2 uses Bricolage Grotesque; body uses Inter
+   Typography utilities
    ============================================================ */
 @layer utilities {
-  /* Slogan: clamp(56px, 9vw, 132px) */
+  .font-display { font-family: var(--font-display); }
+  .font-body    { font-family: var(--font-body); }
+
   .text-slogan {
     font-family: var(--font-display);
     font-size: clamp(56px, 9vw, 132px);
     font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
   }
 
-  /* H2 — section headings */
   .text-h2 {
     font-family: var(--font-display);
-    font-size: 40px;
+    font-size: clamp(28px, 4vw, 40px);
     font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1.15;
   }
 
-  /* H3 */
   .text-h3 {
-    font-size: 24px;
+    font-family: var(--font-display);
+    font-size: 22px;
     font-weight: 600;
+    letter-spacing: -0.01em;
     line-height: 1.3;
   }
-
-  /* Body */
-  .text-body {
-    font-size: 18px;
-    font-weight: 400;
-    line-height: 1.6;
-  }
-
-  /* Caption */
-  .text-caption {
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 1.5;
-    color: var(--color-ink-muted);
-  }
 }
+
+/* ============================================================
+   Landing — background with warm radial depth
+   ============================================================ */
+.landing-bg {
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(196, 106, 63, 0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 90%, rgba(92, 74, 56, 0.30) 0%, transparent 70%),
+    #1e1208;
+}
+
+/* Grain overlay — pure CSS, no JS */
+.landing-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.15'/%3E%3C/svg%3E");
+  opacity: 0.6;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ============================================================
+   Form input — shared across auth + onboarding
+   ============================================================ */
+.lp-input {
+  width: 100%;
+  background: var(--color-surface-alt);
+  border: 1.5px solid var(--color-surface);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  font-size: 15px;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  outline: none;
+  transition: border-color 150ms, box-shadow 150ms;
+  appearance: none;
+}
+.lp-input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(196, 106, 63, 0.12);
+}
+.lp-input::placeholder { color: var(--color-ink-muted); }
+
+/* ============================================================
+   Buttons — shared
+   ============================================================ */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--color-accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 13px 28px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: var(--font-body);
+  cursor: pointer;
+  box-shadow: var(--shadow-cta);
+  transition: background 160ms, transform 160ms, box-shadow 160ms;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-primary:hover  { background: var(--color-accent-hover); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--color-bg);
+  border: 1.5px solid rgba(244, 237, 227, 0.50);
+  border-radius: var(--radius-md);
+  padding: 13px 28px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: border-color 160ms, background 160ms;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-outline:hover { border-color: var(--color-bg); background: rgba(244,237,227,0.08); }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
+  border: 1.5px solid var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: background 160ms, border-color 160ms;
+  text-decoration: none;
+}
+.btn-ghost:hover { background: var(--color-surface-alt); border-color: var(--color-ink-muted); }
+
+/* ============================================================
+   Card — startup position card
+   ============================================================ */
+.position-card {
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgba(46, 34, 24, 0.08);
+  overflow: hidden;
+  transition: box-shadow 200ms, transform 200ms;
+}
+.position-card:hover { box-shadow: var(--shadow-card-hover); }
+
+/* ============================================================
+   Skill chip
+   ============================================================ */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1.5px solid;
+}
+.chip-muted  { color: var(--color-ink-muted);  border-color: var(--color-surface); background: var(--color-surface); }
+.chip-accent { color: var(--color-accent);      border-color: rgba(196,106,63,.25); background: rgba(196,106,63,.08); }
+
+/* ============================================================
+   Animations
+   ============================================================ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
+.animate-fade-up  { animation: fadeUp 0.5s ease both; }
+.anim-delay-1 { animation-delay: 0.1s; }
+.anim-delay-2 { animation-delay: 0.22s; }
+.anim-delay-3 { animation-delay: 0.34s; }
+.animate-float    { animation: float 6s ease-in-out infinite; }

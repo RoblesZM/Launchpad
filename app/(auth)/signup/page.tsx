@@ -21,26 +21,12 @@ export default function SignupPage() {
     e.preventDefault();
     setError("");
     setLoading(true);
-
     const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
+      email, password,
       options: { emailRedirectTo: `${location.origin}/auth/callback` },
     });
-
-    if (error) {
-      setError(error.message);
-      setLoading(false);
-      return;
-    }
-
-    // Si la sesión ya está activa (confirmación desactivada), va directo al onboarding
-    if (data.session) {
-      router.push("/onboarding");
-      router.refresh();
-      return;
-    }
-
+    if (error) { setError(error.message); setLoading(false); return; }
+    if (data.session) { router.push("/onboarding"); router.refresh(); return; }
     setSuccess(true);
     setLoading(false);
   }
@@ -54,90 +40,93 @@ export default function SignupPage() {
 
   if (success) {
     return (
-      <div style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 48, marginBottom: "var(--space-3)" }}>📬</div>
-        <h2 style={{ fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 600, color: "var(--color-ink)", marginBottom: "var(--space-2)" }}>
+      <div className="animate-fade-up" style={{ textAlign: "center" }}>
+        <div style={{ fontSize: 52, marginBottom: 16 }}>📬</div>
+        <h2 className="font-display" style={{ fontSize: 26, fontWeight: 700, color: "var(--color-ink)", letterSpacing: "-0.02em", marginBottom: 10 }}>
           Revisa tu email
         </h2>
-        <p style={{ fontSize: 15, color: "var(--color-ink-muted)", lineHeight: 1.6 }}>
-          Te enviamos un enlace de confirmación a <strong style={{ color: "var(--color-ink)" }}>{email}</strong>.
-          Haz clic en el enlace para activar tu cuenta.
+        <p style={{ fontSize: 15, color: "var(--color-ink-muted)", lineHeight: 1.65 }}>
+          Enviamos un enlace de confirmación a{" "}
+          <strong style={{ color: "var(--color-ink)" }}>{email}</strong>.
+          <br />Haz clic en el enlace para activar tu cuenta.
         </p>
+        <a href="/login" style={{ display: "inline-block", marginTop: 28, color: "var(--color-accent)", fontWeight: 600, textDecoration: "none", fontSize: 15 }}>
+          ← Volver al login
+        </a>
       </div>
     );
   }
 
   return (
-    <>
-      <h1 style={{ fontFamily: "var(--font-display)", fontSize: 28, fontWeight: 600, color: "var(--color-ink)", marginBottom: "var(--space-2)" }}>
+    <div className="animate-fade-up">
+      <h1 className="font-display" style={{ fontSize: 30, fontWeight: 700, color: "var(--color-ink)", letterSpacing: "-0.02em", marginBottom: 6 }}>
         Crea tu cuenta
       </h1>
-      <p style={{ fontSize: 15, color: "var(--color-ink-muted)", marginBottom: "var(--space-5)" }}>
+      <p style={{ fontSize: 15, color: "var(--color-ink-muted)", marginBottom: 32 }}>
         ¿Ya tienes cuenta?{" "}
-        <a href="/login" style={{ color: "var(--color-accent)", textDecoration: "none", fontWeight: 500 }}>
-          Entrar
+        <a href="/login" style={{ color: "var(--color-accent)", textDecoration: "none", fontWeight: 600 }}>
+          Entrar →
         </a>
       </p>
 
-      <form onSubmit={handleSignup} style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+      <form onSubmit={handleSignup} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <Field label="Email" type="email" value={email} onChange={setEmail} placeholder="tu@email.com" />
-        <Field label="Contraseña" type="password" value={password} onChange={setPassword} placeholder="Mínimo 8 caracteres" />
+        <Field label="Contraseña" type="password" value={password} onChange={setPassword} placeholder="Mínimo 8 caracteres" minLength={8} />
 
         {error && (
-          <p style={{ fontSize: 14, color: "var(--color-error)", background: "rgba(178,69,47,.08)", borderRadius: "var(--radius-sm)", padding: "10px 12px" }}>
+          <div style={{
+            background: "rgba(178,69,47,.08)", border: "1px solid rgba(178,69,47,.25)",
+            borderRadius: "var(--radius-sm)", padding: "10px 14px",
+            fontSize: 14, color: "var(--color-error)", lineHeight: 1.5,
+          }}>
             {error}
-          </p>
+          </div>
         )}
 
-        <button type="submit" disabled={loading} style={primaryBtn}>
-          {loading ? "Creando cuenta..." : "Crear cuenta"}
+        <button type="submit" disabled={loading} className="btn-primary" style={{ width: "100%", marginTop: 4 }}>
+          {loading ? "Creando cuenta…" : "Crear cuenta"}
         </button>
       </form>
 
-      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", margin: "var(--space-4) 0" }}>
-        <hr style={{ flex: 1, border: "none", borderTop: "1px solid var(--color-ink-muted)", opacity: 0.3 }} />
-        <span style={{ fontSize: 13, color: "var(--color-ink-muted)" }}>o</span>
-        <hr style={{ flex: 1, border: "none", borderTop: "1px solid var(--color-ink-muted)", opacity: 0.3 }} />
+      <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "24px 0" }}>
+        <hr style={{ flex: 1, border: "none", borderTop: "1px solid var(--color-surface)" }} />
+        <span style={{ fontSize: 13, color: "var(--color-ink-muted)", flexShrink: 0 }}>o continúa con</span>
+        <hr style={{ flex: 1, border: "none", borderTop: "1px solid var(--color-surface)" }} />
       </div>
 
-      <button type="button" onClick={handleGoogle} style={secondaryBtn}>
+      <button type="button" onClick={handleGoogle} style={{
+        display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
+        width: "100%", padding: "11px 0",
+        background: "var(--color-surface-alt)", border: "1.5px solid var(--color-surface)",
+        borderRadius: "var(--radius-md)", color: "var(--color-ink)",
+        fontSize: 15, fontWeight: 500, fontFamily: "var(--font-body)", cursor: "pointer",
+      }}>
         <GoogleIcon /> Continuar con Google
       </button>
 
-      <p style={{ fontSize: 12, color: "var(--color-ink-muted)", textAlign: "center", marginTop: "var(--space-4)", lineHeight: 1.5 }}>
-        Al crear una cuenta aceptas los términos de uso y la política de privacidad.
+      <p style={{ fontSize: 12, color: "var(--color-ink-muted)", textAlign: "center", marginTop: 24, lineHeight: 1.6 }}>
+        Al crear una cuenta aceptas nuestros{" "}
+        <span style={{ textDecoration: "underline", cursor: "pointer" }}>términos de uso</span>
+        {" "}y la{" "}
+        <span style={{ textDecoration: "underline", cursor: "pointer" }}>política de privacidad</span>.
       </p>
-    </>
+    </div>
   );
 }
 
-function Field({ label, type, value, onChange, placeholder }: {
+function Field({ label, type, value, onChange, placeholder, minLength }: {
   label: string; type: string; value: string;
-  onChange: (v: string) => void; placeholder: string;
+  onChange: (v: string) => void; placeholder: string; minLength?: number;
 }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <label style={{ fontSize: 14, fontWeight: 500, color: "var(--color-ink-soft)" }}>{label}</label>
+      <label style={{ fontSize: 13, fontWeight: 600, color: "var(--color-ink-soft)", letterSpacing: "0.01em" }}>
+        {label}
+      </label>
       <input
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        required
-        minLength={type === "password" ? 8 : undefined}
-        style={{
-          background: "var(--color-surface-alt)",
-          border: "1.5px solid transparent",
-          borderRadius: "var(--radius-sm)",
-          padding: "10px 14px",
-          fontSize: 16,
-          color: "var(--color-ink)",
-          outline: "none",
-          transition: "border-color 120ms",
-          fontFamily: "var(--font-body)",
-        }}
-        onFocus={(e) => (e.target.style.borderColor = "var(--color-accent)")}
-        onBlur={(e) => (e.target.style.borderColor = "transparent")}
+        type={type} value={value} onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder} required minLength={minLength}
+        className="lp-input"
       />
     </div>
   );
@@ -145,7 +134,7 @@ function Field({ label, type, value, onChange, placeholder }: {
 
 function GoogleIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0 }}>
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style={{ flexShrink: 0 }}>
       <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
       <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" fill="#34A853"/>
       <path d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
@@ -153,35 +142,3 @@ function GoogleIcon() {
     </svg>
   );
 }
-
-const primaryBtn: React.CSSProperties = {
-  background: "var(--color-accent)",
-  color: "var(--color-surface-alt)",
-  border: "none",
-  borderRadius: "var(--radius-md)",
-  padding: "13px 0",
-  fontSize: 16,
-  fontWeight: 500,
-  fontFamily: "var(--font-body)",
-  cursor: "pointer",
-  boxShadow: "var(--shadow-cta)",
-  width: "100%",
-};
-
-const secondaryBtn: React.CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: 10,
-  background: "var(--color-surface-alt)",
-  color: "var(--color-ink)",
-  border: "1.5px solid var(--color-ink-muted)",
-  borderRadius: "var(--radius-md)",
-  padding: "11px 0",
-  fontSize: 15,
-  fontWeight: 500,
-  fontFamily: "var(--font-body)",
-  cursor: "pointer",
-  width: "100%",
-  opacity: 0.7,
-};
